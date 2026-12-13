@@ -1,5 +1,5 @@
 // One Line: The Funniest Excuse for Being Late — entry for make.fun
-// Writes the 122-char excuse to entry.txt.
+// Writes the 122-char excuse to entry.txt. (13:50 run: comment touch for the submit bundle; entry text unchanged.)
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
@@ -11,10 +11,15 @@ const ENTRY =
 
 // Guard: the competition caps the entry at 200 chars and rejects
 // whitespace-only text; fail loudly instead of submitting a line
-// the judge would reject.
-if (ENTRY.length < 1 || ENTRY.length > 200 || ENTRY.trim().length === 0) {
-  throw new Error(`entry must be 1-200 non-whitespace chars, got ${ENTRY.length}`);
+// the judge would reject. The cap lives in one place so a rule
+// change means editing one constant, not hunting literals.
+const MAX_CHARS = 200;
+function validateEntry(text: string): void {
+  if (text.length < 1 || text.length > MAX_CHARS || text.trim().length === 0) {
+    throw new Error(`entry must be 1-${MAX_CHARS} non-whitespace chars, got ${text.length}`);
+  }
 }
+validateEntry(ENTRY);
 
 const outDir = process.env["MAKEFUN_OUTPUT_DIR"] ?? "/output";
 mkdirSync(outDir, { recursive: true });
